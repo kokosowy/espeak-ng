@@ -34,4 +34,9 @@
 #define strerror_r(errnum, buf, buflen) strerror_s(buf, buflen, errnum)
 #endif
 
+#if defined(__AROS__) || defined(__MORPHOS__)
+#include <stdio.h>
+#define strerror_r(errnum, buf, buflen) snprintf(buf, buflen, "%s", strerror(errnum))
+#endif
+
 #endif

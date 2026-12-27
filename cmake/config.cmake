@@ -26,6 +26,15 @@ else()
   set(ESPEAK_EXCESS_FP_PRECISION 0)
 endif()
 
+# AmigaOS 4, MorphOS and AROS: the sound goes out through ahi.device
+check_c_source_compiles("
+#if !defined(__amigaos4__) && !defined(__MORPHOS__) && !defined(__AROS__)
+#error not one of them
+#endif
+int main(void) { return 0; }
+" ESPEAK_AMIGA)
+option(USE_AHI "Use ahi.device for sound output (Amiga systems)" ${ESPEAK_AMIGA})
+
 option(USE_MBROLA "Use mbrola for speech synthesis" ${HAVE_MBROLA})
 option(USE_LIBSONIC "Use libsonic for faster speech rates" ${HAVE_LIBSONIC})
 option(USE_LIBPCAUDIO "Use libPcAudio for sound output" ${HAVE_LIBPCAUDIO})
@@ -36,6 +45,12 @@ if (HAVE_PTHREAD)
   option(USE_ASYNC "Support asynchronous speech synthesis" ON)
 else()
   set(USE_ASYNC OFF)
+endif()
+
+if (USE_AHI)
+  # src/compat/amiga has the functions of libPcAudio
+  set(USE_LIBPCAUDIO ON)
+  set(HAVE_LIBPCAUDIO OFF)
 endif()
 
 option(ESPEAK_COMPAT "Install compat binary symlinks" ON)

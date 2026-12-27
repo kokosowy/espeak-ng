@@ -48,7 +48,7 @@ target_include_directories(espeak-ng BEFORE PRIVATE $<TARGET_PROPERTY:espeak-inc
 
 if (NOT MSVC)
   target_compile_options(espeak-ng PRIVATE
-    "-fPIC"
+    $<$<NOT:$<BOOL:${ESPEAK_AMIGA}>>:-fPIC>
     "-fvisibility=hidden"
     "-fno-exceptions"
     "-fwrapv"
@@ -116,6 +116,11 @@ if (HAVE_LIBPCAUDIO AND USE_LIBPCAUDIO)
   if (APPLE)
     target_link_libraries(espeak-ng PRIVATE "-framework CoreAudio" "-framework AudioToolbox" "-framework AudioUnit")
   endif()
+endif()
+
+if (USE_AHI)
+  target_sources(espeak-ng PRIVATE ../compat/amiga/audio_ahi.c)
+  target_include_directories(espeak-ng PRIVATE ../compat/amiga)
 endif()
 
 if (HAVE_PTHREAD)

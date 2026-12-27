@@ -5,5 +5,5 @@ add_library(speechPlayer STATIC
 )
 target_include_directories(speechPlayer PUBLIC include)
 if(NOT MSVC)
-  target_compile_options(speechPlayer PRIVATE "-fPIC")
+  target_compile_options(speechPlayer PRIVATE $<$<NOT:$<BOOL:${ESPEAK_AMIGA}>>:-fPIC>)
 endif()

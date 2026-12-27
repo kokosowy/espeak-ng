@@ -31,6 +31,16 @@
 #if __has_include_next(<endian.h>)
 #	pragma GCC system_header // Silence "warning: #include_next is a GCC extension"
 #	include_next <endian.h>
+#	if defined(__AROS__) && !defined(le16toh) // it has only the BYTE_ORDER macros
+#		include <stdint.h>
+#		if BYTE_ORDER == LITTLE_ENDIAN
+#			define le16toh(x) ((uint16_t)(x))
+#			define le32toh(x) ((uint32_t)(x))
+#		else
+#			define le16toh(x) __builtin_bswap16(x)
+#			define le32toh(x) __builtin_bswap32(x)
+#		endif
+#	endif
 #elif __has_include(<sys/endian.h>)
 #	include <sys/endian.h>
 #	if !defined(be16toh)

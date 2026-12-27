@@ -13,6 +13,7 @@
     - [Extended Dictionary Configuration](#extended-dictionary-configuration)
   - [Testing](#testing)
   - [Installing](#installing)
+- [AmigaOS 4, MorphOS, AROS](#amigaos-4-morphos-aros)
 - [Android](#android)
   - [Dependencies](#dependencies-2)
   - [Building with Gradle](#building-with-gradle)
@@ -250,6 +251,23 @@ You can find out where espeak-ng is installed to on your system if you
 already have an espeak-ng install by running:
 
     find /usr/lib | grep libespeak-ng
+
+## AmigaOS 4, MorphOS, AROS
+
+These are built on another system with a cross compiler. The voice data is the same everywhere, so build eSpeak NG for that system first (see
+above); its `espeak-ng-data` is what the Amiga needs too. Then:
+
+	cmake -Bbuild-amiga -DCMAKE_SYSTEM_NAME=Generic -DCMAKE_BUILD_TYPE=Release \
+	  -DCMAKE_C_COMPILER=ppc-morphos-gcc -DCMAKE_C_FLAGS=-noixemul \
+	  -DCMAKE_AR=$(which ppc-morphos-ar) -DCMAKE_RANLIB=$(which ppc-morphos-ranlib) \
+	  -DUSE_SPEECHPLAYER=OFF -DUSE_MBROLA=OFF -DCOMPILE_INTONATIONS=OFF
+	cmake --build build-amiga --target espeak-ng-bin
+
+The compilers are `ppc-amigaos-gcc` for AmigaOS 4, `ppc-morphos-gcc` for MorphOS (the only one that needs `-noixemul`) and `x86_64-aros-gcc` for AROS.
+`USE_SPEECHPLAYER=ON` works too with a C++ compiler; AmigaOS 4 then needs `-athread=native` and `-lpthread -latomic` for linking.
+
+The sound goes out through `ahi.device` with the mode chosen in the AHI preferences; CTRL-C ends it at once. The program looks for `espeak-ng-data` in
+the drawer it is in, unless `ESPEAK_DATA_PATH` or `--path` says otherwise.
 
 ## Android
 

@@ -249,7 +249,12 @@ static int check_data_path(const char *path, int allow_directory)
 {
 	if (!path) return 0;
 
-	snprintf(path_home, sizeof(path_home), "%s/espeak-ng-data", path);
+	const char *sep = "/";
+#if defined(__amigaos4__) || defined(__MORPHOS__) || defined(__AROS__)
+	size_t len = strlen(path);
+	if (len > 0 && path[len-1] == ':') sep = ""; // "Work:/x" would be something else
+#endif
+	snprintf(path_home, sizeof(path_home), "%s%sespeak-ng-data", path, sep);
 	if (GetFileLength(path_home) == -EISDIR)
 		return 1;
 
@@ -352,6 +357,10 @@ ESPEAK_NG_API void espeak_ng_InitializePath(const char *path)
 
 	if (check_data_path(getenv("HOME"), 0))
 		return;
+#if defined(__amigaos4__) || defined(__MORPHOS__) || defined(__AROS__)
+	if (check_data_path("PROGDIR:", 0)) // the drawer of the program
+		return;
+#endif
 #endif
 
 	strcpy(path_home, PATH_ESPEAK_DATA);

@@ -32,4 +32,25 @@
 
 #include <ucd/ucd.h>
 
+#if defined(__AROS__) || defined(__MORPHOS__)
+#include <stdlib.h>
+// numbers are ASCII; what follows them is not looked at
+static inline double compat_wcstod(const wchar_t *text, wchar_t **end)
+{
+	char buf[64];
+	char *tail;
+	int n = 0;
+	while (n < (int)sizeof(buf)-1 && text[n] > 0 && text[n] < 128) {
+		buf[n] = (char)text[n];
+		n++;
+	}
+	buf[n] = 0;
+	double value = strtod(buf, &tail);
+	if (end != NULL)
+		*end = (wchar_t *)text + (tail - buf);
+	return value;
+}
+#define wcstod compat_wcstod
+#endif
+
 #endif

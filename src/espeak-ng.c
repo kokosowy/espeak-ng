@@ -309,6 +309,12 @@ static void PrintVersion()
 	printf("eSpeak NG text-to-speech: %s  Data at: %s\n", version, path_data);
 }
 
+#if defined(__amigaos4__) || defined(__MORPHOS__) || defined(__AROS__)
+// the usual stack of these systems (some KB) is too small for the translation of text
+__attribute__((used)) static const char stack_cookie[] = "$STACK: 262144";
+unsigned long __stack = 262144;
+#endif
+
 int main(int argc, char **argv)
 {
 	static const struct option long_options[] = {
