@@ -315,7 +315,43 @@ __attribute__((used)) static const char stack_cookie[] = "$STACK: 262144";
 unsigned long __stack = 262144;
 #endif
 
+#ifdef __AROS__
+// AROS gives every program 40 KB, so main makes a larger stack. exit() must not be called on it: it comes back first.
+#include <exec/memory.h>
+#include <proto/exec.h>
+#include <setjmp.h>
+
+static jmp_buf stack_end;
+static int stack_rc;
+static int speak(int argc, char **argv);
+static IPTR on_new_stack(int argc, char **argv)
+{
+	return setjmp(stack_end) ? stack_rc : speak(argc, argv);
+}
+
 int main(int argc, char **argv)
+{
+	const ULONG size = 262144;
+	struct StackSwapStruct stack;
+	struct StackSwapArgs args = { { (IPTR)argc, (IPTR)argv } };
+	int rc;
+	stack.stk_Lower = AllocMem(size, MEMF_ANY);
+	if (!stack.stk_Lower)
+		return 20;
+	stack.stk_Upper = (char *)stack.stk_Lower + size;
+	stack.stk_Pointer = stack.stk_Upper;
+	rc = (int)NewStackSwap(&stack, (APTR)on_new_stack, &args);
+	FreeMem(stack.stk_Lower, size);
+	return rc;
+}
+
+#define exit(rc) (stack_rc = (rc), longjmp(stack_end, 1))
+#define MAIN static int speak
+#else
+#define MAIN int main
+#endif
+
+MAIN(int argc, char **argv)
 {
 	static const struct option long_options[] = {
 		{ "help",    no_argument,       0, 'h' },
