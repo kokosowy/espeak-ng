@@ -263,8 +263,10 @@ above); its `espeak-ng-data` is what the Amiga needs too. Then:
 	  -DUSE_SPEECHPLAYER=OFF -DUSE_MBROLA=OFF -DCOMPILE_INTONATIONS=OFF
 	cmake --build build-amiga --target espeak-ng-bin
 
+`tools/amiga/build-package.sh aros` (or `morphos`, `amigaos4`) does all of that and packs the program, the voices and the library.
+
 The compilers are `ppc-amigaos-gcc` for AmigaOS 4, `ppc-morphos-gcc` for MorphOS (the only one that needs `-noixemul`) and `x86_64-aros-gcc` for AROS.
-`USE_SPEECHPLAYER=ON` works too with a C++ compiler; AmigaOS 4 then needs `-athread=native` and `-lpthread -latomic` for linking.
+`USE_SPEECHPLAYER=ON` (the voice variants that begin with "klatt6" and some others) needs a C++ compiler too; AmigaOS 4 then needs `-athread=native` and `-lpthread -latomic` for linking.
 
 The sound goes out through `ahi.device` with the mode chosen in the AHI preferences; CTRL-C ends it at once. The program looks for `espeak-ng-data` in
 the drawer it is in, unless `ESPEAK_DATA_PATH` or `--path` says otherwise.
