@@ -89,7 +89,11 @@ static espeak_ng_STATUS LoadSoundFile(const char *fname, int index, espeak_ng_ER
 			f = NULL;
 
 #if HAVE_MKSTEMP
+#if defined(__amigaos4__) || defined(__MORPHOS__) || defined(__AROS__)
+			strcpy(fname_temp, "T:espeakXXXXXX");
+#else
 			strcpy(fname_temp, "/tmp/espeakXXXXXX");
+#endif
 			int fd_temp;
 			if ((fd_temp = mkstemp(fname_temp)) >= 0)
 				close(fd_temp);
